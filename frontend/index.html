@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YT Stream - Next Gen YouTube Downloader</title>
+    <meta name="description" content="Fast, high quality YouTube Video and Audio downloader powered by Python FastAPI and yt-dlp.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Background Ambient Mesh Glows -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-play"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>YT Stream <span class="badge">v1.0</span></h1>
+                    <p>FastAPI &amp; yt-dlp Powered Media Extractor</p>
+                </div>
+            </div>
+            <div class="status-pill" id="statusPill">
+                <span class="status-dot"></span>
+                <span class="status-text">Backend Ready</span>
+            </div>
+        </header>
+
+        <!-- Main Card -->
+        <main class="main-card glass-panel">
+            <!-- URL Input Section -->
+            <section class="search-section">
+                <label for="videoUrlInput" class="search-label">Paste YouTube Video Link</label>
+                <div class="search-box">
+                    <div class="input-prefix-icon">
+                        <i class="fa-brands fa-youtube"></i>
+                    </div>
+                    <input type="text" id="videoUrlInput" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+                    <button type="button" class="icon-btn" id="pasteBtn" title="Paste from Clipboard">
+                        <i class="fa-regular fa-clipboard"></i>
+                    </button>
+                    <button type="button" class="icon-btn hidden" id="clearBtn" title="Clear input">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <button type="button" class="btn btn-primary" id="fetchBtn">
+                        <span class="btn-text"><i class="fa-solid fa-magnifying-glass"></i> Fetch Info</span>
+                        <span class="spinner hidden"></span>
+                    </button>
+                </div>
+                <p class="input-hint">Supports full videos, Shorts, YouTube Music, and standard URLs</p>
+            </section>
+
+            <!-- Loading Skeleton Loader -->
+            <div class="skeleton-container hidden" id="skeletonLoader">
+                <div class="skeleton-thumb"></div>
+                <div class="skeleton-content">
+                    <div class="skeleton-line long"></div>
+                    <div class="skeleton-line medium"></div>
+                    <div class="skeleton-line short"></div>
+                </div>
+            </div>
+
+            <!-- Video Preview & Options Section (Hidden until fetched) -->
+            <section class="content-section hidden" id="videoContent">
+                <div class="video-preview-card">
+                    <div class="thumb-wrapper">
+                        <img id="videoThumb" src="" alt="Video Thumbnail">
+                        <span class="duration-badge" id="videoDuration">00:00</span>
+                    </div>
+                    <div class="video-details">
+                        <h2 id="videoTitle" class="video-title">Video Title Goes Here</h2>
+                        <div class="meta-row">
+                            <span class="meta-item author" id="videoAuthor"><i class="fa-solid fa-user"></i> Channel Name</span>
+                            <span class="meta-item views" id="videoViews"><i class="fa-solid fa-eye"></i> 0 views</span>
+                        </div>
+                        <p id="videoDesc" class="video-description"></p>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Format Selection Grid -->
+                <div class="options-wrapper">
+                    <h3>Select Format &amp; Quality</h3>
+                    
+                    <!-- Format Tabs -->
+                    <div class="format-tabs">
+                        <button type="button" class="tab-btn active" data-mode="video_audio">
+                            <i class="fa-solid fa-film"></i> Video + Audio
+                        </button>
+                        <button type="button" class="tab-btn" data-mode="audio_only">
+                            <i class="fa-solid fa-music"></i> Audio Only (MP3)
+                        </button>
+                        <button type="button" class="tab-btn" data-mode="video_only">
+                            <i class="fa-solid fa-video"></i> Video Only
+                        </button>
+                    </div>
+
+                    <!-- Quality Options Chips -->
+                    <div class="quality-container">
+                        <label class="section-label">Quality Resolution</label>
+                        <div class="chips-grid" id="qualityChips">
+                            <!-- Populated dynamically via app.js -->
+                        </div>
+                    </div>
+
+                    <!-- Action CTA -->
+                    <div class="action-row">
+                        <button type="button" class="btn btn-gradient btn-lg" id="startDownloadBtn">
+                            <i class="fa-solid fa-download"></i> Start Download
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Download Progress Section -->
+            <section class="progress-section hidden" id="progressSection">
+                <div class="progress-card">
+                    <div class="progress-header">
+                        <div class="status-info">
+                            <span class="pulse-indicator" id="progressPulse"></span>
+                            <h3 id="progressStatusText">Downloading Media...</h3>
+                        </div>
+                        <span class="percentage-badge" id="progressPercentage">0%</span>
+                    </div>
+
+                    <!-- Progress Bar Track -->
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                    </div>
+
+                    <!-- Details Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-box">
+                            <span class="metric-label">Download Speed</span>
+                            <span class="metric-value" id="metricSpeed">0 KB/s</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Time Remaining</span>
+                            <span class="metric-value" id="metricEta">--:--</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Downloaded</span>
+                            <span class="metric-value" id="metricSize">0 MB</span>
+                        </div>
+                    </div>
+
+                    <!-- Finish Actions -->
+                    <div class="finish-actions hidden" id="finishActions">
+                        <a id="saveFileBtn" href="#" class="btn btn-success btn-lg" target="_blank" download>
+                            <i class="fa-solid fa-file-arrow-down"></i> Save File to Device
+                        </a>
+                        <button type="button" class="btn btn-secondary" id="resetBtn">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> Download Another
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Session Downloads History -->
+        <section class="history-section glass-panel hidden" id="historySection">
+            <div class="history-header">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Downloads</h3>
+                <button type="button" class="btn-text-only" id="clearHistoryBtn">Clear</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <!-- History Items dynamically rendered here -->
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>YT Stream &copy; 2026 &bull; Powered by FastAPI &amp; yt-dlp</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Custom JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
